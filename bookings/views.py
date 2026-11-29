@@ -35,3 +35,27 @@ def my_bookings(request):
     return render(request, 'bookings/my_bookings.html', {
         'bookings': bookings
     })
+
+
+@login_required
+def edit_booking(request, booking_id):
+    """Allow a customer to edit their own booking."""
+
+    booking = Booking.objects.get(
+        id=booking_id,
+        customer=request.user
+    )
+
+    if request.method == 'POST':
+        form = BookingForm(request.POST, instance=booking)
+
+        if form.is_valid():
+            form.save()
+            return redirect('my_bookings')
+    else:
+        form = BookingForm(instance=booking)
+
+    return render(request, 'bookings/edit_booking.html', {
+        'form': form,
+        'booking': booking
+    })
