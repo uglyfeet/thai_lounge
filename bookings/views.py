@@ -1,5 +1,5 @@
 from django.contrib.auth.decorators import login_required
-from django.shortcuts import render, redirect
+from django.shortcuts import render, redirect, get_object_or_404
 from .forms import BookingForm
 from .models import Booking
 
@@ -41,7 +41,8 @@ def my_bookings(request):
 def edit_booking(request, booking_id):
     """Allow a customer to edit their own booking."""
 
-    booking = Booking.objects.get(
+    booking = get_object_or_404(
+        Booking,
         id=booking_id,
         customer=request.user
     )
@@ -57,5 +58,24 @@ def edit_booking(request, booking_id):
 
     return render(request, 'bookings/edit_booking.html', {
         'form': form,
+        'booking': booking
+    })
+
+
+@login_required
+def cancel_booking(request, booking_id):
+    """Allow a customer to cancel their own booking."""
+
+    booking = get_object_or_404(
+        Booking,
+        id=booking_id,
+        customer=request.user
+    )
+
+    if request.method == 'POST':
+        booking.delete()
+        return redirect('my_bookings')
+
+    return render(request, 'bookings/cancel_booking.html', {
         'booking': booking
     })

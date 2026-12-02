@@ -6,15 +6,16 @@
 
     <h2>Edit Booking</h2>
 
-    <form method="POST">
-        {% csrf_token %}
-        {{ form.as_p }}
+    <section>
+        <form method="POST">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button type="submit">Save Changes</button>
+        </form>
 
-        <button type="submit">Save Changes</button>
-    </form>
-
-    <p>
-        <a href="/bookings/my-bookings/">Cancel and return to My Bookings</a>
-    </p>
+        <p>
+            <a href="{% url 'my_bookings' %}">Cancel and return to My Bookings</a>
+        </p>
+    </section>
 
 {% endblock %}

@@ -13,6 +13,14 @@
             <p>Time: {{ booking.booking_time }}</p>
             <p>Duration: {{ booking.treatment.duration }} minutes</p>
             <p>Cost: £{{ booking.treatment.price|floatformat:2 }}</p>
+
+            <a href="{% url 'edit_booking' booking.id %}" class="hero-button">
+                Edit Booking
+            </a>
+            <a href="{% url 'cancel_booking' booking.id %}"
+                class="hero-button">
+                Cancel Booking
+            </a>
         </section>
     {% empty %}
         <p>You currently have no bookings.</p>

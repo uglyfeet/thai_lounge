@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+
+{% block title %}The Thai Lounge | Cancel Booking{% endblock %}
+
+{% block content %}
+
+    <h2>Cancel Booking</h2>
+
+    <section>
+        <p>Are you sure you want to cancel this booking?</p>
+
+        <h3>{{ booking.treatment.name }}</h3>
+        <p>Date: {{ booking.booking_date }}</p>
+        <p>Time: {{ booking.booking_time }}</p>
+
+        <form method="POST">
+            {% csrf_token %}
+            <button type="submit">Confirm Cancellation</button>
+        </form>
+
+        <p>
+            <a href="{% url 'my_bookings' %}">
+                Keep Booking and Return
+            </a>
+        </p>
+    </section>
+
+{% endblock %}
