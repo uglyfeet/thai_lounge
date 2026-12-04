@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+
+{% block title %}The Thai Lounge | Payment Successful{% endblock %}
+
+{% block content %}
+    <section>
+        <h2>Payment Successful</h2>
+
+        <p>Thank you. Your payment has been received.</p>
+
+        <p>
+            Your booking for {{ payment.booking.treatment.name }}
+            has been paid.
+        </p>
+
+        <p>
+            Amount paid: £{{ payment.amount|floatformat:2 }}
+        </p>
+
+        <a href="{% url 'my_bookings' %}" class="hero-button">
+            Return to My Bookings
+        </a>
+    </section>
+{% endblock %}

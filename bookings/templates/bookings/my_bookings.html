@@ -13,7 +13,14 @@
             <p>Time: {{ booking.booking_time }}</p>
             <p>Duration: {{ booking.treatment.duration }} minutes</p>
             <p>Cost: £{{ booking.treatment.price|floatformat:2 }}</p>
-
+            {% if booking.payment.status == 'paid' %}
+                <p><strong>Payment: Paid</strong></p>
+            {% else %}
+                <a href="{% url 'create_checkout_session' booking.id %}"
+                    class="hero-button">
+                    Pay Now
+                </a>
+            {% endif %}
             <a href="{% url 'edit_booking' booking.id %}" class="hero-button">
                 Edit Booking
             </a>

@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+
+{% block title %}The Thai Lounge | Payment Cancelled{% endblock %}
+
+{% block content %}
+    <section>
+        <h2>Payment Cancelled</h2>
+
+        <p>Your payment was not completed.</p>
+
+        <p>Your booking has not been deleted.</p>
+
+        <a href="{% url 'my_bookings' %}" class="hero-button">
+            Return to My Bookings
+        </a>
+    </section>
+{% endblock %}
