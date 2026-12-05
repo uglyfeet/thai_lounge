@@ -13,7 +13,7 @@ class Booking(models.Model):
     )
     treatment = models.ForeignKey(
         Treatment,
-        on_delete=models.CASCADE
+        on_delete=models.PROTECT
     )
     booking_date = models.DateField()
     booking_time = models.TimeField()
