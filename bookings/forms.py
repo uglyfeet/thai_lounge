@@ -1,12 +1,29 @@
 
 from django.utils import timezone
 from django import forms
+
+from treatments.models import Treatment
 from .models import Booking
 from datetime import datetime, timedelta, time
 
 
 class BookingForm(forms.ModelForm):
     """Form for creating and editing customer bookings."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        treatments = Treatment.objects.filter(active=True)
+
+        if self.instance.pk:
+            treatments = (
+                treatments |
+                Treatment.objects.filter(
+                    pk=self.instance.treatment_id
+                )
+            )
+
+        self.fields['treatment'].queryset = treatments
 
     TIME_CHOICES = [
         (f'{hour:02d}:{minute:02d}', f'{hour:02d}:{minute:02d}')
