@@ -10,7 +10,9 @@
         <form method="POST">
             {% csrf_token %}
             {{ form.as_p }}
-            <button type="submit">Save Changes</button>
+            <button type="submit" class="hero-button">
+                Save Changes
+            </button>
         </form>
 
         <p>

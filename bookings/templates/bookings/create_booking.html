@@ -10,7 +10,9 @@
         <form method="POST">
             {% csrf_token %}
             {{ form.as_p }}
-            <button type="submit">Confirm Booking</button>
+            <button type="submit" class="hero-button">
+                Confirm Booking
+            </button>
         </form>
     </section>
 

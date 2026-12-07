@@ -1,38 +1,28 @@
 
-{% load static %}
+{% extends 'base.html' %}
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>The Thai Lounge | Login</title>
-    <link rel="stylesheet" href="{% static 'css/style.css' %}">
-</head>
-<body>
+{% block title %}The Thai Lounge | Login{% endblock %}
 
-    <header>
-        <h1>The Thai Lounge</h1>
-        <nav>
-            <a href="/">Home</a>
-            <a href="/treatments/">Treatments</a>
-            <a href="/accounts/register/">Register</a>
-        </nav>
-    </header>
+{% block content %}
 
-    <main>
-        <h2>Customer Login</h2>
+    <h2>Customer Login</h2>
 
+    <section>
         <form method="POST">
             {% csrf_token %}
             {{ form.as_p }}
-            <button type="submit">Login</button>
+
+            <button type="submit" class="hero-button">
+                Login
+            </button>
         </form>
 
-        <p>Don't have an account?
-            <a href="/accounts/register/">Register here</a>.
+        <p>
+            Don't have an account?
+            <a href="{% url 'register' %}">
+                Register here
+            </a>.
         </p>
-    </main>
+    </section>
 
-</body>
-</html>
+{% endblock %}
