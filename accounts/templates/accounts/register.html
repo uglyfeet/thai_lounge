@@ -1,3 +1,4 @@
+
 {% extends 'base.html' %}
 
 {% block title %}The Thai Lounge | Register{% endblock %}
@@ -6,14 +7,19 @@
 
     <h2>Create Your Account</h2>
 
-    <form method="POST">
-        {% csrf_token %}
-        {{ form.as_p }}
-        <button type="submit">Register</button>
-    </form>
+    <section>
+        <form method="POST">
+            {% csrf_token %}
+            {{ form.as_p }}
 
-    <p>Already have an account?
-        <a href="/accounts/login/">Login here</a>.
-    </p>
+            <button type="submit" class="hero-button">
+                Register
+            </button>
+        </form>
+
+        <p>Already have an account?
+            <a href="{% url 'login' %}">Login here</a>.
+        </p>
+    </section>
 
 {% endblock %}
