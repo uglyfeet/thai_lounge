@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+
+{% block title %}The Thai Lounge | Add Credit{% endblock %}
+
+{% block content %}
+
+<section>
+    <h2>Add Credit to Your Account</h2>
+
+    <p>
+        Add credit to your Thai Lounge account and use it
+        towards future treatments.
+    </p>
+
+    <p>
+        Current balance:
+        <strong>£{{ account.balance|floatformat:2 }}</strong>
+    </p>
+
+    <form method="POST">
+        {% csrf_token %}
+        {{ form.as_p }}
+
+        <button type="submit" class="hero-button">
+            Continue to Payment
+        </button>
+    </form>
+</section>
+
+{% endblock %}

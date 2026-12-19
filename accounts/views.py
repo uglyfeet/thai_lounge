@@ -1,15 +1,163 @@
+import stripe
 
+from django.conf import settings
 from django.shortcuts import render, redirect
-from .forms import RegistrationForm
+from django.db import transaction
+from django.contrib.auth.decorators import login_required
+from django.urls import reverse
+
+from .forms import RegistrationForm, CreditTopUpForm
+from .models import CreditAccount
+from .services import record_credit_transaction
+from bookings.models import Booking
+from django import forms
 
 
 def register(request):
     if request.method == 'POST':
         form = RegistrationForm(request.POST)
+
         if form.is_valid():
-            form.save()
+            with transaction.atomic():
+                customer = form.save()
+                CreditAccount.objects.create(customer=customer)
+
             return redirect('login')
     else:
         form = RegistrationForm()
 
     return render(request, 'accounts/register.html', {'form': form})
+
+
+@login_required
+def my_account(request):
+    account, created = CreditAccount.objects.get_or_create(
+        customer=request.user
+    )
+
+    transactions = account.transactions.select_related(
+        'booking'
+    ).order_by('-created_at')
+
+    bookings = Booking.objects.filter(
+        customer=request.user
+    ).select_related(
+        'treatment'
+    ).order_by('-booking_date', '-booking_time')
+
+    context = {
+        'account': account,
+        'transactions': transactions,
+        'bookings': bookings,
+    }
+
+    return render(request, 'accounts/my_account.html', context)
+
+
+@login_required
+def credit_top_up(request):
+    account, created = CreditAccount.objects.get_or_create(
+        customer=request.user
+    )
+
+    if request.method == 'POST':
+        form = CreditTopUpForm(request.POST)
+
+        if form.is_valid():
+            amount = form.cleaned_data['amount']
+
+            stripe.api_key = settings.STRIPE_SECRET_KEY
+
+            session = stripe.checkout.Session.create(
+                line_items=[{
+                    'price_data': {
+                        'currency': 'gbp',
+                        'product_data': {
+                            'name': 'Thai Lounge Account Credit',
+                        },
+                        'unit_amount': int(amount * 100),
+                    },
+                    'quantity': 1,
+                }],
+                mode='payment',
+                client_reference_id=str(request.user.id),
+                metadata={
+                    'customer_id': str(request.user.id),
+                    'amount': str(amount),
+                    'payment_type': 'credit_top_up',
+                },
+                success_url=request.build_absolute_uri(
+                    reverse('credit_top_up_success')
+                ) + '?session_id={CHECKOUT_SESSION_ID}',
+                cancel_url=request.build_absolute_uri(
+                    reverse('credit_top_up')
+                ),
+            )
+
+            return redirect(session.url)
+    else:
+        form = CreditTopUpForm()
+
+    return render(
+        request,
+        'accounts/credit_top_up.html',
+        {'form': form, 'account': account}
+    )
+
+
+@login_required
+def credit_top_up_success(request):
+    session_id = request.GET.get('session_id')
+
+    if not session_id:
+        return redirect('my_account')
+
+    stripe.api_key = settings.STRIPE_SECRET_KEY
+
+    session = stripe.checkout.Session.retrieve(session_id)
+
+    if (
+        session.mode != 'payment'
+        or session.client_reference_id != str(request.user.id)
+        or session.payment_status != 'paid'
+        or getattr(session.metadata, 'payment_type', None) != 'credit_top_up'
+        or getattr(
+            session.metadata, 'customer_id', None
+            ) != str(request.user.id)
+        or session.currency != 'gbp'
+        or not session.amount_total
+        or session.amount_total <= 0
+    ):
+        return redirect('my_account')
+
+    amount_value = getattr(session.metadata, 'amount', None)
+
+    if not amount_value:
+        return redirect('my_account')
+
+    try:
+        amount = CreditTopUpForm().fields['amount'].clean(
+            amount_value
+        )
+    except forms.ValidationError:
+        return redirect('my_account')
+
+    if session.amount_total != int(amount * 100):
+        return redirect('my_account')
+
+    account = CreditAccount.objects.get(customer=request.user)
+
+    record_credit_transaction(
+        account_id=account.id,
+        amount=amount,
+        transaction_type='credit',
+        description='Account credit top-up',
+        stripe_reference=str(session.payment_intent or session.id),
+        idempotency_key=f'topup_{session.id}'
+    )
+
+    return render(
+        request,
+        'accounts/credit_top_up_success.html',
+        {'amount': amount, 'account': account}
+    )

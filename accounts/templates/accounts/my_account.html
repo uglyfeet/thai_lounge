@@ -1,0 +1,69 @@
+
+{% extends 'base.html' %}
+
+{% block title %}The Thai Lounge | My Account{% endblock %}
+
+{% block content %}
+
+<h2>My Account</h2>
+
+<section>
+    <h3>Account Balance</h3>
+    <p>
+        Available Credit:
+        <strong>£{{ account.balance|floatformat:2 }}</strong>
+    </p>
+    <a href="{% url 'credit_top_up' %}" class="hero-button">
+        Add Credit
+    </a>
+</section>
+
+<section>
+    <h3>Credit Transaction History</h3>
+
+    {% for transaction in transactions %}
+        <p>
+            {{ transaction.created_at|date:"d M Y" }} -
+            {{ transaction.get_transaction_type_display }}
+        </p>
+        <p>{{ transaction.description }}</p>
+        <p>
+            Amount:
+            £{{ transaction.amount|floatformat:2 }}
+        </p>
+        {% if transaction.booking %}
+            <p>Booking Reference: {{ transaction.booking.reference }}</p>
+        {% endif %}
+        <hr>
+    {% empty %}
+        <p>You have no credit transactions yet.</p>
+    {% endfor %}
+</section>
+
+<section>
+    <h3>Treatment History</h3>
+
+    {% for booking in bookings %}
+        <h4>{{ booking.treatment.name }}</h4>
+        <p>Booking Reference: {{ booking.reference }}</p>
+        <p>Date: {{ booking.booking_date }}</p>
+        <p>Time: {{ booking.booking_time }}</p>
+        <p>Duration: {{ booking.treatment.duration }} minutes</p>
+        <p>Price: £{{ booking.treatment.price|floatformat:2 }}</p>
+        <p>Status: {{ booking.get_status_display }}</p>
+
+        {% if booking.payment.status == 'paid' %}
+            <p>Payment: Paid</p>
+        {% elif booking.payment.status == 'pending' %}
+            <p>Payment: Pending</p>
+        {% else %}
+            <p>Payment: Unpaid</p>
+        {% endif %}
+
+        <hr>
+    {% empty %}
+        <p>You have no treatment bookings yet.</p>
+    {% endfor %}
+</section>
+
+{% endblock %}

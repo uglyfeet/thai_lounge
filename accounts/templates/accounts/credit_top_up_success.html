@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+
+{% block title %}The Thai Lounge | Credit Added{% endblock %}
+
+{% block content %}
+
+<section>
+    <h2>Credit Added Successfully</h2>
+
+    <p>
+        Thank you. Your payment has been received.
+    </p>
+
+    <p>
+        £{{ amount|floatformat:2 }} has been added
+        to your account.
+    </p>
+
+    <p>
+        Your new account balance is:
+        <strong>£{{ account.balance|floatformat:2 }}</strong>
+    </p>
+
+    <a href="{% url 'my_account' %}" class="hero-button">
+        Return to My Account
+    </a>
+</section>
+
+{% endblock %}
