@@ -1,13 +1,17 @@
 import stripe
 
+from django.contrib.auth.models import User
 from django.conf import settings
 from django.shortcuts import render, redirect
 from django.db import transaction
 from django.contrib.auth.decorators import login_required
 from django.urls import reverse
-
-from .forms import RegistrationForm, CreditTopUpForm
-from .models import CreditAccount
+from .forms import (
+    RegistrationForm,
+    CreditTopUpForm,
+    GiftCreditForm,
+)
+from .models import CreditAccount, GiftPurchase
 from .services import record_credit_transaction
 from bookings.models import Booking
 from django import forms
@@ -160,4 +164,155 @@ def credit_top_up_success(request):
         request,
         'accounts/credit_top_up_success.html',
         {'amount': amount, 'account': account}
+    )
+
+
+def gift_credit(request):
+    """Allow anyone to purchase credit for an existing member."""
+
+    if request.method == 'POST':
+        form = GiftCreditForm(request.POST)
+
+        if form.is_valid():
+            recipient_email = form.cleaned_data['recipient_email']
+
+            recipient_user = User.objects.filter(
+                email__iexact=recipient_email
+            ).first()
+
+            if not recipient_user:
+                form.add_error(
+                    None,
+                    "We couldn't process that gift. "
+                    "Please check the recipient details."
+                )
+            else:
+                account = CreditAccount.objects.filter(
+                    customer=recipient_user
+                ).first()
+
+                if not account:
+                    form.add_error(
+                        None,
+                        "We couldn't process that gift. "
+                        "Please check the recipient details."
+                    )
+                else:
+                    amount = form.cleaned_data['amount']
+
+                    gift = GiftPurchase.objects.create(
+                        recipient=account,
+                        amount=amount,
+                        sender_name=form.cleaned_data['sender_name'],
+                        message=form.cleaned_data['message'],
+                    )
+
+                    stripe.api_key = settings.STRIPE_SECRET_KEY
+
+                    session = stripe.checkout.Session.create(
+                        line_items=[{
+                            'price_data': {
+                                'currency': 'gbp',
+                                'product_data': {
+                                    'name': 'Thai Lounge Gift Credit',
+                                },
+                                'unit_amount': int(amount * 100),
+                            },
+                            'quantity': 1,
+                        }],
+                        mode='payment',
+                        metadata={
+                            'gift_purchase_id': str(gift.id),
+                            'payment_type': 'gift_credit',
+                        },
+                        success_url=request.build_absolute_uri(
+                            reverse('gift_credit_success')
+                        ) + '?session_id={CHECKOUT_SESSION_ID}',
+                        cancel_url=request.build_absolute_uri(
+                            reverse('gift_credit')
+                        ),
+                    )
+
+                    gift.stripe_session_id = session.id
+                    gift.save(update_fields=['stripe_session_id'])
+
+                    return redirect(session.url)
+    else:
+        form = GiftCreditForm()
+
+    return render(
+        request,
+        'accounts/gift_credit.html',
+        {'form': form}
+    )
+
+
+def gift_credit_success(request):
+    """Verify a gift payment and credit the recipient."""
+
+    session_id = request.GET.get('session_id')
+
+    if not session_id:
+        return redirect('gift_credit')
+
+    stripe.api_key = settings.STRIPE_SECRET_KEY
+
+    session = stripe.checkout.Session.retrieve(session_id)
+
+    if (
+        session.mode != 'payment'
+        or session.payment_status != 'paid'
+        or getattr(
+            session.metadata, 'payment_type', None
+        ) != 'gift_credit'
+        or session.currency != 'gbp'
+        or not session.amount_total
+        or session.amount_total <= 0
+    ):
+        return redirect('gift_credit')
+
+    gift = GiftPurchase.objects.filter(
+        stripe_session_id=session_id,
+        id=session.metadata.gift_purchase_id
+    ).first()
+
+    if not gift or session.amount_total != int(gift.amount * 100):
+        return redirect('gift_credit')
+
+    with transaction.atomic():
+        gift = GiftPurchase.objects.select_for_update().get(
+            pk=gift.pk
+        )
+
+        if gift.status == 'pending':
+            sender = gift.sender_name or 'A friend'
+            description = f'Gift received from {sender}'
+
+            if gift.message:
+                description += f' - {gift.message}'
+
+            record_credit_transaction(
+                account_id=gift.recipient_id,
+                amount=gift.amount,
+                transaction_type='credit',
+                description=description[:255],
+                stripe_reference=str(
+                    session.payment_intent or session.id
+                ),
+                idempotency_key=f'gift_{session.id}'
+            )
+
+            gift.status = 'paid'
+            gift.stripe_payment_intent = str(
+                session.payment_intent or ''
+            )
+            gift.save(update_fields=[
+                'status',
+                'stripe_payment_intent'
+            ])
+
+    return render(
+        request,
+        'accounts/gift_credit_success.html',
+        {'amount': gift.amount}
     )

@@ -14,4 +14,14 @@ urlpatterns = [
         views.credit_top_up_success,
         name='credit_top_up_success'
     ),
+    path(
+        'gift-credit/',
+        views.gift_credit,
+        name='gift_credit'
+    ),
+    path(
+        'gift-credit/success/',
+        views.gift_credit_success,
+        name='gift_credit_success'
+    ),
 ]

@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+
+{% block title %}The Thai Lounge | Gift Purchased{% endblock %}
+
+{% block content %}
+<section>
+    <h2>Thank You for Your Gift Purchase</h2>
+
+    <p>
+        Your payment has been received successfully.
+    </p>
+
+    <p>
+        £{{ amount|floatformat:2 }} has been added
+        to the recipient's Thai Lounge account.
+    </p>
+
+    <p>
+        Thank you for giving the gift of relaxation.
+    </p>
+
+    <a href="{% url 'home' %}" class="hero-button">
+        Return to Home
+    </a>
+</section>
+{% endblock %}
