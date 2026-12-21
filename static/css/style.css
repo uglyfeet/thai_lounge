@@ -17,6 +17,7 @@ body {
     background-color: var(--background-color);
     color: var(--text-color);
     font-family: var(--body-font);
+    font-size: 18px;
     margin: 0;
     padding: 30px;
 }
@@ -104,6 +105,39 @@ header h1 {
     width: 100%;
     text-align: left;
     padding-left: 0;
+}
+
+/* Form controls */
+
+.form-control,
+.form-select {
+    font-size: 1.1rem;
+    padding: 12px 14px;
+    min-height: 50px;
+}
+
+.form-label {
+    font-size: 1.1rem;
+    font-weight: bold;
+}
+
+/* Booking date and time fields */
+
+input[type="date"],
+select {
+    width: 100%;
+    min-height: 52px;
+    font-size: 1.1rem;
+    padding: 10px 14px;
+    border: 1px solid #adb5bd;
+    border-radius: 6px;
+}
+
+/* Buttons */
+
+.btn {
+    font-size: 1rem;
+    padding: 12px 20px;
 }
 
 /* Form validation errors */
@@ -197,6 +231,17 @@ header h1 {
 @media (max-width: 768px) {
     body {
         padding: 12px;
+        font-size: 17px;
+    }
+
+    section {
+        margin: 15px auto;
+        padding: 18px;
+        width: 100%;
+    }
+
+    h1 {
+        font-size: 2rem;
     }
 
     .hero {
@@ -210,7 +255,16 @@ header h1 {
     .home-section {
         padding: 20px;
     }
+
+    .home-section h2 {
+        font-size: 1.8rem;
+    }
+
+    .navbar-nav {
+        gap: 8px;
+    }
 }
+
 
 /* Website footer */
 

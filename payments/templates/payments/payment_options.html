@@ -1,0 +1,45 @@
+
+{% extends 'base.html' %}
+
+{% block title %}The Thai Lounge | Payment Options{% endblock %}
+
+{% block content %}
+    <section>
+        <h2>Payment Options</h2>
+
+        <p>
+            Treatment: {{ booking.treatment.name }}
+        </p>
+
+        <p>
+            Total cost:
+            £{{ booking.treatment.price|floatformat:2 }}
+        </p>
+
+        <p>
+            Available account credit:
+            £{{ credit_balance|floatformat:2 }}
+        </p>
+
+        <p>
+            Choose how you would like to pay for your booking.
+        </p>
+
+        <div class="d-flex flex-wrap gap-3 mt-4">
+            <a href="{% url 'create_checkout_session' booking.id %}"
+               class="btn btn-primary">
+                Pay by Card
+            </a>
+
+            {% if credit_balance >= booking.treatment.price %}
+                <form method="post"
+                      action="{% url 'pay_with_credit' booking.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-success">
+                        Pay using Account Credit
+                    </button>
+                </form>
+            {% endif %}
+        </div>
+    </section>
+{% endblock %}

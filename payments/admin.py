@@ -10,6 +10,8 @@ class PaymentAdmin(admin.ModelAdmin):
         'customer',
         'treatment',
         'amount',
+        'credit_amount',
+        'stripe_amount',
         'status',
         'created_at',
     )

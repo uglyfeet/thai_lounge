@@ -1,8 +1,15 @@
+import random
+
+from django.contrib import messages
+from django.contrib.auth import login
+from django.core.mail import send_mail
+from django.utils import timezone
+
 import stripe
 
 from django.contrib.auth.models import User
 from django.conf import settings
-from django.shortcuts import render, redirect
+from django.shortcuts import render, redirect, get_object_or_404
 from django.db import transaction
 from django.contrib.auth.decorators import login_required
 from django.urls import reverse
@@ -18,19 +25,96 @@ from django import forms
 
 
 def register(request):
+    """Register a new customer and send an email verification code."""
+
     if request.method == 'POST':
         form = RegistrationForm(request.POST)
 
         if form.is_valid():
-            with transaction.atomic():
-                customer = form.save()
-                CreditAccount.objects.create(customer=customer)
+            user = form.save(commit=False)
+            user.email = form.cleaned_data['email']
+            user.is_active = False
+            user.save()
 
-            return redirect('login')
+            CreditAccount.objects.create(customer=user)
+
+            verification_code = str(random.randint(100000, 999999))
+
+            request.session['registration_code'] = verification_code
+            request.session['registration_expiry'] = (
+                timezone.now().timestamp() + 600
+            )
+            request.session['registration_user_id'] = user.id
+
+            send_mail(
+                'The Thai Lounge Account Verification',
+                (
+                    'Your verification code is: '
+                    f'{verification_code}\n\n'
+                    'This code expires in 10 minutes.'
+                ),
+                settings.DEFAULT_FROM_EMAIL,
+                [user.email],
+                fail_silently=False,
+            )
+
+            messages.success(
+                request,
+                'A verification code has been sent to your email address.'
+            )
+
+            return redirect('register_verification')
     else:
         form = RegistrationForm()
 
     return render(request, 'accounts/register.html', {'form': form})
+
+
+def register_verification(request):
+    """Verify a new customer's email address."""
+
+    if request.method == 'POST':
+        code = request.POST.get('code', '').strip()
+        saved_code = request.session.get('registration_code')
+        expiry = request.session.get('registration_expiry')
+
+        if not expiry or timezone.now().timestamp() > expiry:
+            messages.error(
+                request,
+                'Your verification code has expired. Please register again.'
+            )
+            return redirect('register')
+
+        if code == saved_code and saved_code:
+            user_id = request.session.get('registration_user_id')
+            user = get_object_or_404(
+                User,
+                id=user_id,
+                is_active=False
+            )
+
+            user.is_active = True
+            user.save(update_fields=['is_active'])
+
+            login(request, user)
+
+            for key in [
+                'registration_code',
+                'registration_expiry',
+                'registration_user_id',
+            ]:
+                request.session.pop(key, None)
+
+            messages.success(
+                request,
+                'Your email address has been verified. '
+                'Welcome to The Thai Lounge!'
+            )
+            return redirect('treatment_list')
+
+        messages.error(request, 'The verification code is incorrect.')
+
+    return render(request, 'accounts/register_verification.html')
 
 
 @login_required

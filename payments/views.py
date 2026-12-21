@@ -6,7 +6,92 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 
 from bookings.models import Booking
+from accounts.models import CreditAccount
 from .models import Payment
+from django.core.exceptions import ValidationError
+from django.db import transaction
+
+from accounts.services import record_credit_transaction
+
+
+@login_required
+def payment_options(request, booking_id):
+    """Display payment options for a customer booking."""
+
+    booking = get_object_or_404(
+        Booking,
+        id=booking_id,
+        customer=request.user
+    )
+
+    credit_account, created = CreditAccount.objects.get_or_create(
+        customer=request.user
+    )
+
+    return render(
+        request,
+        'payments/payment_options.html',
+        {
+            'booking': booking,
+            'credit_balance': credit_account.balance
+        }
+    )
+
+
+@login_required
+def pay_with_credit(request, booking_id):
+    """Pay for a booking using account credit."""
+    if request.method != 'POST':
+        return redirect('payment_options', booking_id=booking_id)
+    booking = get_object_or_404(
+        Booking,
+        id=booking_id,
+        customer=request.user
+    )
+
+    payment, created = Payment.objects.get_or_create(
+        booking=booking,
+        defaults={
+            'amount': booking.treatment.price,
+            'status': 'pending'
+        }
+    )
+
+    if payment.status == 'paid':
+        return redirect('my_bookings')
+
+    credit_account, created = CreditAccount.objects.get_or_create(
+        customer=request.user
+    )
+
+    try:
+        with transaction.atomic():
+            record_credit_transaction(
+                account_id=credit_account.id,
+                amount=-payment.amount,
+                transaction_type='debit',
+                description='Payment for booking',
+                booking=booking,
+                idempotency_key=f'booking-{booking.id}-payment'
+            )
+
+            payment.credit_amount = payment.amount
+            payment.stripe_amount = 0
+            payment.status = 'paid'
+            payment.save()
+
+    except ValidationError:
+        return render(
+            request,
+            'payments/payment_options.html',
+            {
+                'booking': booking,
+                'credit_balance': credit_account.balance,
+                'error': 'You do not have enough account credit.'
+            }
+        )
+
+    return redirect('my_bookings')
 
 
 @login_required

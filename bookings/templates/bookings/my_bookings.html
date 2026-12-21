@@ -1,3 +1,4 @@
+
 {% extends 'base.html' %}
 
 {% block title %}The Thai Lounge | My Bookings{% endblock %}
@@ -9,25 +10,34 @@
     {% for booking in bookings %}
         <section>
             <h3>{{ booking.treatment.name }}</h3>
+
             <p>Date: {{ booking.booking_date }}</p>
             <p>Time: {{ booking.booking_time }}</p>
             <p>Duration: {{ booking.treatment.duration }} minutes</p>
             <p>Cost: £{{ booking.treatment.price|floatformat:2 }}</p>
+
             {% if booking.payment.status == 'paid' %}
                 <p><strong>Payment: Paid</strong></p>
             {% else %}
-                <a href="{% url 'create_checkout_session' booking.id %}"
-                    class="hero-button">
-                    Pay Now
-                </a>
+                <p>
+                    <a href="{% url 'payment_options' booking.id %}"
+                       class="btn btn-primary">
+                        Pay Now
+                    </a>
+                </p>
             {% endif %}
-            <a href="{% url 'edit_booking' booking.id %}" class="hero-button">
-                Edit Booking
-            </a>
-            <a href="{% url 'cancel_booking' booking.id %}"
-                class="hero-button">
-                Cancel Booking
-            </a>
+
+            <div class="d-flex flex-wrap gap-3 mt-3">
+                <a href="{% url 'edit_booking' booking.id %}"
+                   class="btn btn-primary">
+                    Edit Booking
+                </a>
+
+                <a href="{% url 'cancel_booking' booking.id %}"
+                   class="btn btn-secondary">
+                    Cancel Booking
+                </a>
+            </div>
         </section>
     {% empty %}
         <p>You currently have no bookings.</p>

@@ -1,3 +1,7 @@
+from django.db import transaction
+from payments.models import Payment
+from accounts.models import CreditAccount
+from accounts.services import record_credit_transaction
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, redirect, get_object_or_404
 from .forms import BookingForm
@@ -30,6 +34,8 @@ def my_bookings(request):
 
     bookings = Booking.objects.filter(
         customer=request.user
+    ).exclude(
+        status='cancelled'
     ).order_by('booking_date', 'booking_time')
 
     return render(request, 'bookings/my_bookings.html', {
@@ -46,6 +52,9 @@ def edit_booking(request, booking_id):
         id=booking_id,
         customer=request.user
     )
+
+    if booking.status == 'cancelled':
+        return redirect('my_bookings')
 
     if request.method == 'POST':
         form = BookingForm(request.POST, instance=booking)
@@ -72,9 +81,56 @@ def cancel_booking(request, booking_id):
         customer=request.user
     )
 
-    if request.method == 'POST':
-        booking.delete()
+    if booking.status == 'cancelled':
         return redirect('my_bookings')
+
+    if request.method == 'POST':
+        with transaction.atomic():
+            booking = Booking.objects.select_for_update().get(
+                pk=booking.pk
+            )
+
+            if booking.status == 'cancelled':
+                return redirect('my_bookings')
+
+            try:
+                payment = booking.payment
+            except Payment.DoesNotExist:
+                payment = None
+
+            credited_amount = 0
+
+            if payment and payment.status == 'paid':
+                account, created = CreditAccount.objects.get_or_create(
+                    customer=request.user
+                )
+
+                record_credit_transaction(
+                    account_id=account.id,
+                    amount=payment.amount,
+                    transaction_type='refund',
+                    description=(
+                        f'Credit for cancelled booking '
+                        f'{booking.reference}'
+                    ),
+                    booking=booking,
+                    idempotency_key=f'cancel_{booking.id}'
+                )
+
+                credited_amount = payment.amount
+
+            booking.status = 'cancelled'
+            booking.save(update_fields=['status'])
+
+        return render(
+            request,
+            'bookings/cancel_booking_success.html',
+            {
+                'booking': booking,
+                'credited_amount': credited_amount,
+                'balance': account.balance if credited_amount else None,
+            }
+        )
 
     return render(request, 'bookings/cancel_booking.html', {
         'booking': booking

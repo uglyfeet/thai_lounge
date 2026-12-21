@@ -1,3 +1,4 @@
+
 {% extends 'base.html' %}
 
 {% block title %}The Thai Lounge | Cancel Booking{% endblock %}
@@ -9,20 +10,29 @@
     <section>
         <p>Are you sure you want to cancel this booking?</p>
 
+        <p>
+            If you have already paid, the payment will be returned
+            to your account credit balance. Unpaid bookings will
+            simply be cancelled.
+        </p>
+
         <h3>{{ booking.treatment.name }}</h3>
         <p>Date: {{ booking.booking_date }}</p>
         <p>Time: {{ booking.booking_time }}</p>
 
-        <form method="POST">
-            {% csrf_token %}
-            <button type="submit">Confirm Cancellation</button>
-        </form>
+        <div class="d-flex flex-wrap gap-3 mt-3">
+            <form method="POST">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-danger">
+                    Confirm Cancellation
+                </button>
+            </form>
 
-        <p>
-            <a href="{% url 'my_bookings' %}">
+            <a href="{% url 'my_bookings' %}"
+               class="btn btn-secondary">
                 Keep Booking and Return
             </a>
-        </p>
+        </div>
     </section>
 
 {% endblock %}

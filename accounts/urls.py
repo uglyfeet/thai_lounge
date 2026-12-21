@@ -3,6 +3,11 @@ from . import views
 
 urlpatterns = [
     path('register/', views.register, name='register'),
+    path(
+        'register/verification/',
+        views.register_verification,
+        name='register_verification'
+    ),
     path('my-account/', views.my_account, name='my_account'),
     path(
         'add-credit/',

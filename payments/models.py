@@ -18,6 +18,17 @@ class Payment(models.Model):
         max_digits=8,
         decimal_places=2
     )
+
+    credit_amount = models.DecimalField(
+        max_digits=8,
+        decimal_places=2,
+        default=0
+    )
+    stripe_amount = models.DecimalField(
+        max_digits=8,
+        decimal_places=2,
+        default=0
+    )
     status = models.CharField(
         max_length=20,
         default='pending'
