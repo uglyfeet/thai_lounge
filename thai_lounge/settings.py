@@ -33,7 +33,11 @@ STRIPE_PUBLISHABLE_KEY = os.environ.get('STRIPE_PUBLISHABLE_KEY')
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = False
 
-ALLOWED_HOSTS = ['thai-lounge-c00f4f91aa07.herokuapp.com']
+ALLOWED_HOSTS = [
+    'thai-lounge-c00f4f91aa07.herokuapp.com',
+    '127.0.0.1',
+    'localhost',
+]
 
 
 # Application definition

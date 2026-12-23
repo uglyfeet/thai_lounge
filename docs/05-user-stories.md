@@ -10,9 +10,9 @@ As a customer, I want to view available massage treatments, so that I can choose
 
 As a customer, I want to see treatment descriptions, prices and durations, so that I can make an informed choice.
 
-**US3 — Create an account**
+**US3 — Create and verify an account**
 
-As a customer, I want to register and log in securely, so that I can manage my bookings.
+As a customer, I want to register and verify my email address, so that I can securely access my account.
 
 **US4 — Book an appointment**
 
@@ -20,38 +20,56 @@ As a customer, I want to select a treatment, date and available time, so that I 
 
 **US5 — Avoid booking conflicts**
 
-As a customer, I want unavailable appointment times to be excluded, so that I do not book an appointment that conflicts with another booking.
+As a customer, I want unavailable appointment times to be excluded and conflicting bookings to be prevented, so that I can book an available appointment.
 
 **US6 — Manage my bookings**
 
-As a customer, I want to view and cancel my bookings, so that I can manage my appointments.
+As a customer, I want to view, edit and cancel my own bookings, so that I can manage my appointments.
 
 **US7 — Pay online**
 
-As a customer, I want to pay securely through Stripe, so that I can complete the payment for my booking.
+As a customer, I want to pay securely through Stripe, so that I can complete payment for my booking.
 
-**US8 — Receive confirmation**
+**US8 — Use account credit**
+
+As a customer, I want to add credit to my account and use it towards bookings, so that I have a flexible payment option.
+
+**US9 — Send gift credit**
+
+As a customer, I want to send account credit as a gift to another registered member, so that I can give them credit to use for treatments.
+
+**US10 — Receive confirmation**
 
 As a customer, I want clear booking and payment confirmation, so that I know the outcome of my appointment request and payment.
 
+**US11 — Receive cancellation refunds**
+
+As a customer, I want payments for cancelled bookings returned to my account credit, so that I do not lose money when cancelling a paid appointment.
+
 ## Business Owner User Stories
 
-**US9 — Manage treatments**
+**US12 — Manage treatments**
 
 As the business owner, I want to add, edit and remove treatments, so that the website displays current information.
 
-**US10 — Manage availability**
+**US13 — Manage availability**
 
 As the business owner, I want to manage available appointment times, so that customers can book suitable appointments.
 
-**US11 — Manage bookings**
+**US14 — Manage bookings**
 
 As the business owner, I want to view and update bookings, so that I can manage the appointment schedule.
 
-**US12 — Check payments**
+**US15 — Check payments**
 
 As the business owner, I want to view payment statuses, so that I can identify successful and unsuccessful payments.
 
+**US16 — Manage customer information**
+
+As the business owner, I want to view customer and account information, so that I can administer the service effectively.
+
 ## Acceptance
 
-Each user story will be tested against its intended outcome. Security, validation and access permissions will also be tested where relevant.
+Each user story will be tested against its intended outcome. Testing will include valid and invalid submissions, security, booking conflicts, payment processing, account credit and access permissions.
+
+Detailed manual test procedures and recorded results are provided in `12-manual-test-procedures.md`.

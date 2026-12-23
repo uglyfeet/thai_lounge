@@ -12,6 +12,11 @@
             <p>{{ treatment.description }}</p>
             <p>Duration: {{ treatment.duration }} minutes</p>
             <p>Price: £{{ treatment.price|floatformat:2 }}</p>
+
+            <a href="{% url 'create_booking_for_treatment' treatment.id %}"
+               class="hero-button">
+                Book Now
+            </a>
         </section>
     {% empty %}
         <p>No treatments are currently available.</p>

@@ -2,52 +2,80 @@
 
 ## Purpose
 
-Testing will check that The Thai Lounge website works correctly, protects customer information and meets the project requirements.
+The purpose of testing is to check that The Thai Lounge works correctly, meets its functional requirements, protects customer information and provides a positive user experience.
+
+Testing is carried out throughout development, with particular attention to customer registration, bookings, payments and account management.
 
 ## 1. Manual Testing
 
-Manual tests will check that:
+Manual testing is the main method used to check the application.
 
-- Customers can register, log in and log out.
-- Treatments display the correct names, descriptions, durations and prices.
-- Customers can select available appointment dates and times.
-- Invalid booking details are rejected.
-- Conflicting appointments cannot be booked.
-- Customers can view and manage their own bookings.
-- Stripe test payments update the payment status correctly.
-- Failed or cancelled payments are handled appropriately.
-- Owners can manage treatments, availability and bookings.
-- Forms display useful validation messages.
-- Pages work on desktop and mobile screen sizes.
+Tests cover:
+
+- Customer registration and email verification.
+- Customer login and logout.
+- Display of treatment names, descriptions, durations and prices.
+- Booking appointments using the treatment booking buttons.
+- Validation of booking dates and appointment times.
+- Prevention of overlapping appointments.
+- Viewing, editing and cancelling personal bookings.
+- Adding credit to customer accounts.
+- Purchasing gift credit for other registered customers.
+- Paying for bookings using account credit, Stripe or a combination of both.
+- Returning credit to customer accounts when paid bookings are cancelled.
+- Access permissions and customer account security.
+- Administration of treatments and bookings.
+
+Detailed test procedures, expected results and actual results are recorded in `12-manual-test-procedures.md`.
 
 ## 2. Automated Testing
 
-Django automated tests will be written for important functionality, including:
+Django provides an automated testing framework which can be used to test application functionality.
 
-- Model validation and relationships.
-- Booking form validation.
-- Prevention of conflicting appointments.
-- Customer authentication and access permissions.
-- Treatment and booking views.
-- Payment status handling where practical.
+Automated tests have not been implemented as part of the current project. The application is instead checked using Django's system checks and manual testing.
+
+The command `python manage.py check` is used to identify configuration and application issues.
 
 ## 3. Security Testing
 
-Testing will check that:
+Security checks include:
 
-- Customers cannot access another customer's bookings.
-- Restricted management pages require appropriate permissions.
-- Sensitive settings are not committed to GitHub.
-- Card details are handled by Stripe rather than stored by the website.
+- Ensuring customers can only manage their own bookings.
+- Requiring authentication for restricted customer pages.
+- Protecting administrator functionality.
+- Keeping secret configuration values outside the public GitHub repository.
+- Using Stripe to process card payments rather than storing card details within the application.
+- Checking that account credit transactions are recorded correctly.
 
 ## 4. Browser and Responsive Testing
 
-The website will be tested in a desktop browser and at smaller screen sizes to check navigation, forms, layout and readability.
+The website is checked using a desktop browser and a mobile device.
+
+Testing covers:
+
+- Navigation and page layout.
+- Readability of text.
+- Form controls and validation.
+- Treatment listings and booking buttons.
+- Booking and payment processes.
+- Mobile usability and responsive layout.
 
 ## 5. Defect Recording and Retesting
 
-Problems found during testing will be corrected and tested again. Important changes will be committed to GitHub regularly.
+Any problems identified during testing are investigated and corrected.
+
+After a correction, the affected functionality is tested again to confirm that the problem has been resolved and that existing features continue to work.
+
+GitHub is used to maintain a record of project changes through regular commits.
 
 ## Completion Criteria
 
-Testing is complete when the mandatory project requirements have been checked, significant defects have been corrected, and the deployed website has been tested where applicable.
+Testing is considered complete when:
+
+- Mandatory application features have been checked.
+- Important customer journeys have been tested.
+- Security and access restrictions have been checked.
+- Significant defects have been corrected and retested.
+- The deployed website has been checked.
+- Manual test results and supporting evidence have been recorded.
+

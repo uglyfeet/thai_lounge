@@ -1,3 +1,4 @@
+from treatments.models import Treatment
 from django.db import transaction
 from payments.models import Payment
 from accounts.models import CreditAccount
@@ -9,7 +10,7 @@ from .models import Booking
 
 
 @login_required
-def create_booking(request):
+def create_booking(request, treatment_id=None):
     """Allow a customer to create a treatment booking."""
 
     if request.method == 'POST':
@@ -22,6 +23,13 @@ def create_booking(request):
             return redirect('my_bookings')
     else:
         form = BookingForm()
+
+        if treatment_id:
+            form.fields['treatment'].initial = get_object_or_404(
+                Treatment,
+                id=treatment_id,
+                active=True
+            )
 
     return render(request, 'bookings/create_booking.html', {
         'form': form

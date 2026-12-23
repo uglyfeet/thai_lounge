@@ -2,60 +2,77 @@
 
 ## Purpose
 
-This backlog lists the main tasks required to complete The Thai Lounge website. Tasks will be completed in a practical order, with mandatory assessment requirements taking priority.
+This backlog lists the main tasks required to develop and complete The Thai Lounge website. Tasks are prioritised according to the project requirements, with mandatory assessment requirements taking priority.
 
 ## Development Tasks
 
 ### 1. Project Setup
-- [x] Create the Django project and bookings app.
+- [x] Create the Django project and applications.
 - [x] Set up the virtual environment and dependencies.
 - [x] Create the GitHub repository.
-- [ ] Organise the Django apps and project settings.
+- [x] Organise the Django apps and project settings.
+- [x] Configure Git and deployment requirements.
 
 ### 2. Database and Treatments
-- [ ] Design and create the database models.
-- [ ] Add treatment names, descriptions, durations and prices.
-- [ ] Display treatments on the website.
-- [ ] Test model relationships and validation.
+- [x] Design and create the database models.
+- [x] Establish relationships between customers, treatments, bookings and payments.
+- [x] Add account credit, credit transactions and gift purchases.
+- [x] Add treatment names, descriptions, durations and prices.
+- [x] Display active treatments on the website.
 
 ### 3. Customer Accounts
-- [ ] Implement registration, login and logout.
-- [ ] Protect customer-only pages.
-- [ ] Ensure customers can only access their own bookings.
+- [x] Implement registration, login and logout.
+- [x] Add email verification during registration.
+- [x] Prevent duplicate email addresses.
+- [x] Protect customer-only pages.
+- [x] Ensure customers can only manage their own bookings and account information.
 
 ### 4. Appointment Booking
-- [ ] Display available appointment dates and times.
-- [ ] Allow customers to request appointments.
-- [ ] Validate booking details.
-- [ ] Prevent conflicting appointments.
-- [ ] Allow customers to view and manage their bookings.
+- [x] Allow customers to book directly from individual treatment listings.
+- [x] Display available appointment dates and times.
+- [x] Validate booking details.
+- [x] Prevent past bookings and conflicting appointments.
+- [x] Allow customers to view, edit and cancel their bookings.
+- [x] Generate unique booking references.
 
-### 5. Payments
-- [ ] Integrate Stripe Checkout in test mode.
-- [ ] Record payment status against bookings.
-- [ ] Handle successful, failed and cancelled payments.
-- [ ] Test payment processing without using real payments.
+### 5. Payments and Account Credit
+- [x] Integrate Stripe Checkout in test mode.
+- [x] Record payment information against bookings.
+- [x] Provide payment using account credit or Stripe.
+- [x] Allow customers to add credit to their accounts.
+- [x] Allow customers to purchase credit as a gift for another member.
+- [x] Return paid booking amounts to account credit when a booking is cancelled.
+- [x] Handle unpaid booking cancellations without issuing a refund.
+- [x] Test payment processing without using real payments.
 
 ### 6. Owner Management
-- [ ] Allow the owner to manage treatments.
-- [ ] Allow the owner to manage availability and bookings.
-- [ ] Protect management functions from unauthorised access.
+- [x] Provide Django Admin for managing treatments and bookings.
+- [x] Protect management functions from unauthorised access.
 
 ### 7. User Interface
-- [ ] Create a consistent responsive layout.
-- [ ] Add navigation, forms and validation messages.
-- [ ] Test the website on desktop and mobile screen sizes.
+- [x] Create a consistent website layout and navigation.
+- [x] Add forms and validation messages.
+- [x] Apply consistent colours, typography and styling.
+- [x] Add responsive layout features.
+- [ ] Add final luxury spa photography.
+- [ ] Complete final desktop and mobile presentation checks.
 
 ### 8. Testing and Deployment
-- [ ] Complete manual and automated testing.
-- [ ] Correct significant defects.
-- [ ] Deploy the website.
-- [ ] Test the deployed website.
-- [ ] Complete the README and final project documentation.
+- [x] Configure the production database using Heroku PostgreSQL.
+- [x] Deploy the website to Heroku.
+- [x] Connect GitHub to Heroku for automatic deployment.
+- [x] Test registration and email verification on the deployed website.
+- [x] Test treatment listings and booking creation on the deployed website.
+- [ ] Complete and record the manual test procedures.
+- [ ] Correct any significant defects found during testing.
+- [ ] Deploy the latest website changes.
+- [ ] Complete final README and project documentation checks.
 
 ## Backlog Status
 
-The backlog will be updated as tasks are completed. The priority is to meet the mandatory assessment requirements and deliver a working, tested website.
+The main website functionality has been implemented and the application has been deployed. The remaining tasks focus on final presentation improvements, completing manual test evidence and checking the latest changes before final submission.
+
+The backlog will be updated as outstanding tasks are completed.
 
 ## Future Enhancements
 
