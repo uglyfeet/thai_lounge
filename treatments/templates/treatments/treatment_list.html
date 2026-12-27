@@ -8,13 +8,19 @@
 
     {% for treatment in treatments %}
         <section>
+            {% if treatment.image %}
+                <img src="{{ treatment.image.url }}"
+                    alt="{{ treatment.name }}"
+                    class="treatment-image">
+            {% endif %}
+
             <h3>{{ treatment.name }}</h3>
             <p>{{ treatment.description }}</p>
             <p>Duration: {{ treatment.duration }} minutes</p>
             <p>Price: £{{ treatment.price|floatformat:2 }}</p>
 
             <a href="{% url 'create_booking_for_treatment' treatment.id %}"
-               class="hero-button">
+               class="btn btn-primary">
                 Book Now
             </a>
         </section>

@@ -156,7 +156,12 @@ select {
 /* Homepage styling */
 
 .hero {
-    background-color: var(--primary-color);
+    background:
+    linear-gradient(
+        rgba(20, 35, 29, 0.58),
+        rgba(20, 35, 29, 0.58)
+    ),
+    url("../images/homepage-hero.png") center 55% / cover no-repeat;
     color: var(--background-color);
     text-align: center;
     padding: 60px 25px;

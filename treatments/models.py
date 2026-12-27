@@ -4,6 +4,10 @@ from django.db import models
 class Treatment(models.Model):
     name = models.CharField(max_length=100)
     description = models.TextField()
+    image = models.ImageField(
+        upload_to='treatments/',
+        blank=True,
+    )
     duration = models.PositiveIntegerField()
     price = models.DecimalField(
         max_digits=6,
